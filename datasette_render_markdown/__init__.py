@@ -150,8 +150,16 @@ class MarkdownExtension(Extension):
                 # Custom syntax: tag:attr1,attr2 tag2:attr3,attr4
                 extra_attrs = {}
                 for tag_attrs in value.split():
-                    tag, attrs = tag_attrs.split(":")
-                    extra_attrs[tag] = attrs.split(",")
+                    tag, _, names = tag_attrs.partition(":")
+                    attr_names = names.split(",")
+                    if not tag or ":" in names or not all(attr_names):
+                        raise TemplateSyntaxError(
+                            "Invalid extra_attrs entry '{}'. Expected tag:attr1,attr2".format(
+                                tag_attrs
+                            ),
+                            lineno,
+                        )
+                    extra_attrs[tag] = attr_names
                 kwargs["extra_attrs"] = extra_attrs
             else:
                 raise TemplateSyntaxError("Unknown attribute '{}'".format(attr), lineno)
