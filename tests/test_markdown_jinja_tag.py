@@ -113,6 +113,14 @@ async def test_render_template_tag(tmpdir, input, expected):
             ),
         ),
         ('{% markdown foo="bar" %}{% endmarkdown %}', "Unknown attribute 'foo'"),
+        (
+            '{% markdown extra_attrs="img" %}{% endmarkdown %}',
+            "Invalid extra_attrs entry 'img'. Expected tag:attr1,attr2",
+        ),
+        (
+            '{% markdown extra_attrs="a:href img:src," %}{% endmarkdown %}',
+            "Invalid extra_attrs entry 'img:src,'. Expected tag:attr1,attr2",
+        ),
     ),
 )
 async def test_render_template_tag_errors(tmpdir, input, expected_error):
